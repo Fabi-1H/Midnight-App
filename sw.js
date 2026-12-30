@@ -1,4 +1,4 @@
-const C="midnight-v8",FILES=["./","front.png","back.png","index.html","manifest.json","icon-192.png","icon-512.png"];
+const C="midnight-v9",FILES=["./","front.png","back.png","index.html","manifest.json","icon-192.png","icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener("activate",e=>e.waitUntil(clients.claim()));
 // Primero la red (para ver las actualizaciones), sin conexión usa la copia guardada
