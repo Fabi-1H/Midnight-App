@@ -7,6 +7,7 @@
 <title>Midnight</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap">
 <style>
 :root{--bg:#0a0912;--fg:#f4f2fa;--mute:#9d98b0;--glass:rgba(255,255,255,.07);--line:rgba(255,255,255,.11);--ac:#8257f5;--spring:cubic-bezier(.34,1.56,.64,1);color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -63,7 +64,7 @@ svg{width:100%;height:auto;display:block}
 .tt .col{position:relative;height:640px;background:repeating-linear-gradient(#ffffff12 0 1px,transparent 1px 40px)}
 .tt .blk{position:absolute;left:0;right:0;border:0;border-radius:8px;padding:3px 2px;font-size:10px;line-height:1.15;overflow:hidden;overflow-wrap:anywhere;background:var(--ac);display:block}
 .hours{position:relative;height:640px;color:var(--mute)}.hours span{position:absolute;right:3px}
-.body{display:grid;grid-template-columns:1fr 1fr;gap:6px}.body figure{margin:0;text-align:center}
+.body{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center}.body figure{margin:0;text-align:center}
 .zone{stroke:#0a0912;stroke-width:2;cursor:pointer}
 .frame{position:relative;overflow:hidden;background:linear-gradient(120deg,#12102a,#5b34c9,#1f63b5,#12102a);background-size:300% 300%;animation:flow 9s ease infinite alternate}
 .frame .media{position:absolute;max-width:none;object-fit:fill;pointer-events:none}
@@ -73,6 +74,23 @@ textarea{width:100%;font:inherit;color:inherit;background:#ffffff0f;border:1px s
 .checks{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.checks label{display:flex;gap:6px;margin:0;border:1px solid var(--line);border-radius:99px;padding:6px 10px}.checks input{width:auto}
 input[type=color]{height:46px;padding:4px}input[type=range]{padding:0}
 .tabs svg{display:block;margin:0 auto 2px;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.zone{stroke:#cfc3ff;stroke-width:1.1}
+.cell{cursor:pointer;stroke:#ffffff30;stroke-width:.7}
+.hero{display:flex;gap:14px;align-items:center}.hero img{width:64px;height:64px;border-radius:18px;flex:none}.hero h1{font-size:28px}
+.collage{columns:2;column-gap:10px;font-family:Caveat,cursive}
+.note{break-inside:avoid;position:relative;background:#e9e4f7;color:#1b1630;padding:14px 10px 10px;margin:6px 0 16px;box-shadow:0 8px 18px #0008;transform:rotate(-2deg);text-align:center}
+.note:nth-child(even){transform:rotate(2deg);background:#d8ccff}.note:nth-child(3n){background:#f4f1fa}
+.note::before{content:"";position:absolute;top:-8px;left:calc(50% - 26px);width:52px;height:17px;background:#8257f5aa;transform:rotate(-4deg)}
+.note button{display:block;width:100%;border:0;background:none;color:inherit;border-radius:4px;padding:2px}
+.note .shot{aspect-ratio:1;background:#1b1630 center/cover;color:#cfc3ff;display:grid;place-items:center;font-size:22px}
+.note small{display:block;font-size:17px;opacity:.7}.note b{display:block;font-size:24px;line-height:1.05;overflow-wrap:anywhere}
+.ransom{display:flex;justify-content:center;flex-wrap:wrap;gap:3px;margin:4px 0 18px}
+.ransom span{font:900 30px Georgia,serif;padding:2px 8px;background:#e9e4f7;color:#171331;transform:rotate(-5deg)}
+.ransom span:nth-child(even){background:#8257f5;color:#fff;transform:rotate(4deg);font-family:Impact,sans-serif}
+.ransom span:nth-child(3n){background:#171331;color:#fff;border:1px solid #cfc3ff}
+.ink{display:block;width:100%;overflow:hidden;background:linear-gradient(160deg,#3b2485,#140f2b);border:1px solid var(--line);border-radius:20px;padding:0;isolation:isolate}
+.ink img{display:block;width:100%;height:100%;object-fit:cover;filter:grayscale(1) invert(1) contrast(1.35);mix-blend-mode:screen}
+.hero .ink{width:64px;height:64px;flex:none;border-radius:18px}.hero .ink img{width:100%;height:100%;border-radius:0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -86,7 +104,7 @@ input[type=color]{height:46px;padding:4px}input[type=range]{padding:0}
 <script>
 const $=s=>document.querySelector(s);
 const KEY="midnight-v1",LANG="Alemán";
-const EMPTY={name:"Tu nombre",bio:"",photo:"",banner:null,birth:"",song:"",artist:"",color:"#8257f5",board:[],ses:[],med:[],cls:[],subj:[],ev:[],mov:[],subs:[],sim:[],skills:[]};
+const EMPTY={name:"Tu nombre",bio:"",photo:"",banner:null,pics:{},birth:"",song:"",artist:"",color:"#8257f5",board:[],ses:[],med:[],cls:[],subj:[],ev:[],mov:[],subs:[],sim:[],skills:[]};
 let S={...EMPTY};
 try{S={...EMPTY,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{alert("No hay espacio para guardar.")}};
@@ -166,7 +184,7 @@ const FORMS={
  subs:["Suscripción",()=>[F("name","Nombre","text"),F("val","Valor mensual (COP)","number"),F("day","Día de cobro (1 a 31)","number")]],
  sim:["Escenario",()=>[F("name","Nombre","text"),F("inc","Ingreso mensual","number"),F("fix","Gastos fijos","number"),F("vari","Gastos variables","number"),F("goal","Meta de ahorro","number",{opt:1})]],
  skills:["Deporte o habilidad",()=>[F("name","Nombre","text"),F("level","Nivel","select",{o:["Empezando","Intermedio","Avanzado"]})]],
- board:["Dato del tablero",()=>[F("name","Título (ej. Película favorita)","text"),F("value","Respuesta","text")]],
+ board:["Dato del tablero",()=>[F("name","Título (ej. Película favorita)","text"),F("value","Frase o respuesta","text")]],
  grade:["Nota",()=>[F("name","Evaluación","text",{v:"Parcial"}),F("nota","Nota (0 a 5)","number"),F("pct","Porcentaje","number")]]
 };
 function form(title,fields,done,onDelete){
@@ -222,11 +240,26 @@ function calendar(){
  return `<div class="card"><div class="row" style="margin-bottom:10px"><button class="x" data-month="-1">‹</button><b>${MONTHS[m-1]} ${y}</b><button class="x" data-month="1">›</button></div><div class="cal">${cells}</div></div>
  <h2>${esc(day)}</h2>${S.ev.filter(e=>e.date===day).map(e=>tile("ev",e,e.name,"Evento")).join("")}${S.ses.filter(s=>s.date===day).map(s=>tile("ses",s,`${areaOf(s)} · ${s.min} min`,s.note||"Sesión")).join("")}
  <button data-new="ses" data-date="${day}">+ Sesión</button> <button data-new="ev" data-date="${day}">+ Evento</button>`}
+const pic=k=>{const v=(S.pics||{})[k]||"";return v.startsWith("data:image/")?v:""};
 function board(){
- const b=S.birth&&birthday(S.birth),box=(t,v)=>`<button class="card tile" data-act="profile"><span class="m" style="display:block">${t}</span><b style="overflow-wrap:anywhere">${esc(v||"Toca para agregar")}</b></button>`;
- return `<div class="grid">${box("Cumpleaños",b?S.birth:"")}${box("Signo zodiacal",b?zodiac(S.birth):"")}${box("Edad",b?b.age+" años":"")}${box("Próximo cumpleaños",b?(b.days?`en ${b.days} días`:"¡Es hoy!"):"")}${box("Canción favorita",S.song)}${box("Artista o banda",S.artist)}
- <button class="card tile" data-act="profile" style="background:${hex(S.color)}"><span style="display:block">Color favorito</span><b>${hex(S.color)}</b></button>
- ${S.board.map(x=>tile("board",x,x.value,x.name)).join("")}</div><div style="margin-top:12px"><button data-new="board">+ Agregar dato</button></div>`}
+ const b=S.birth&&birthday(S.birth),sign=b?zodiac(S.birth):"";
+ const shot=(k,hint)=>`<button class="shot" data-pic="${esc(k)}" aria-label="Poner foto" style="${pic(k)?`background-image:url(${esc(pic(k))})`:""}">${pic(k)?"":esc(hint)}</button>`;
+ const note=(k,hint,title,value,attr)=>`<div class="note">${shot(k,hint)}<button ${attr||'data-act="profile"'}><small>${esc(title)}</small><b>${esc(value||"Toca para escribir")}</b></button></div>`;
+ return `<div class="ransom">${[..."TABLERO"].map(c=>`<span>${c}</span>`).join("")}</div><div class="collage">
+ ${note("kid","+ foto","Yo de pequeño",S.name===EMPTY.name?"Mi historia":S.name)}
+ ${note("song","♫","Canción favorita",S.song)}
+ ${note("sign",sign?sign.split(" ")[1]:"✦","Mi signo",sign.split(" ")[0])}
+ ${note("artist","+ foto","Artista o banda",S.artist)}
+ <div class="note" style="background:${hex(S.color)};color:#fff"><button data-act="profile"><small>Color favorito</small><b>${hex(S.color)}</b></button></div>
+ <div class="note"><button data-act="profile"><small>Cumpleaños</small><b>${b?`${esc(S.birth)}<br>${b.age} años<br>${b.days?`faltan ${b.days} días`:"¡Es hoy!"}`:"Toca para escribir"}</b></button></div>
+ ${S.board.map(x=>note(x.id,"+ foto",x.name,x.value,`data-edit="board:${esc(x.id)}"`)).join("")}</div>
+ <button data-new="board">+ Agregar nota o foto</button>`}
+function cropTo(file,w,h,round,done){cropper(file,w/h,round,(c,img)=>{
+ const cv=document.createElement("canvas");cv.width=w;cv.height=h;const F=w/h,nw=img.naturalWidth,nh=img.naturalHeight;
+ const sh=c.ar>F?nh/c.z:nw/c.z/F,sw=sh*F,x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);
+ x.drawImage(img,(nw-sw)*c.x,(nh-sh)*c.y,sw,sh,0,0,w,h);done(cv.toDataURL("image/jpeg",.85))})}
+const squareCrop=(file,size,round,done)=>cropTo(file,size,size,round,done);
+function setPic(k,w,h){pickFile("image/*",f=>cropTo(f,w,h,false,url=>{const old=S.pics;S.pics={...old,[k]:url};try{localStorage.setItem(KEY,JSON.stringify(S))}catch{S.pics=old;alert("No hay espacio para más fotos.")}render()}))}
 function timetable(){
  const top=t=>{const[h,m]=t.split(":").map(Number);return Math.max(0,Math.min(600,(h+m/60-6)*40))};
  const end=c=>c.end||`${String(Math.min(23,+c.time.slice(0,2)+2)).padStart(2,"0")}:${c.time.slice(3)}`;
@@ -234,27 +267,48 @@ function timetable(){
  ${[1,2,3,4,5,6].map(d=>`<div class="col">${S.cls.filter(c=>+c.day===d).map(c=>`<button class="blk" data-edit="cls:${esc(c.id)}" style="top:${top(c.time)}px;height:${Math.max(30,top(end(c))-top(c.time))}px;background:${hex(c.color)}"><b>${esc(c.name)}</b><br>${esc(c.time)}<br>${esc(c.room)}</button>`).join("")}</div>`).join("")}</div>`}
 function zoneRank(z){const n=S.ses.filter(s=>s.date>=ago(27)&&s.date<=today()&&((s.zones||[]).includes(z)||(s.area==="Boxeo"&&["Hombros","Abdomen","Tríceps"].includes(z)))).length;return{n,i:rankIdx(n,[1,3,5,7,8])}}
 function bodyMap(){
- const z=(name,shape)=>{const r=zoneRank(name);return shape.replace("/>",` class="zone" data-zone="${name}" fill="${r.i<0?"#514b6e":RCOL[r.i]}" ${r.i===4?'style="stroke:#c9b8ff"':""}/>`)};
- const e=(x,y,rx,ry)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`,two=(n,x,y,rx,ry)=>z(n,e(x,y,rx,ry))+z(n,e(120-x,y,rx,ry));
- const base=`<g fill="#3a3552">${e(60,18,13,15)}<rect x="53" y="30" width="14" height="14"/><rect x="42" y="94" width="36" height="34" rx="10"/>${e(18,128,7,9)}${e(102,128,7,9)}${e(46,252,9,6)}${e(74,252,9,6)}</g>`;
- const fig=(t,parts)=>`<figure><svg viewBox="0 0 120 262" role="img" aria-label="Cuerpo, ${t}">${base}${parts}</svg><figcaption class="m">${t}</figcaption></figure>`;
- return `<div class="card"><div class="body">${fig("Frente",two("Hombros",34,52,11,10)+two("Pecho",49,60,12,11)+two("Bíceps",26,76,8,17)+z("Abdomen",'<rect x="46" y="73" width="28" height="42" rx="9"/>')+two("Cuádriceps",48,157,12,34)+two("Pantorrillas",46,218,8,27))}
- ${fig("Espalda",two("Hombros",34,52,11,10)+z("Espalda",'<path d="M43 45h34l3 30-12 30H52L40 75z"/>')+two("Tríceps",26,76,8,17)+two("Glúteos",50,122,12,13)+two("Femorales",48,166,11,30)+two("Pantorrillas",47,220,10,25))}</div>
- <p class="m" id="zinfo">Toca un músculo para ver su rango.</p></div>
- <div class="pills">${RANKS.map((r,i)=>`<span class="m" style="white-space:nowrap"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;border:1px solid #888;background:${RCOL[i]}"></i> ${r}</span>`).join("")}</div>
+ const fillOf=z=>{const r=zoneRank(z);return r.i<0?'fill="#8257f5" fill-opacity=".10" stroke-dasharray="5 6"':`fill="${r.i===4?"#000":RCOL[r.i]}" fill-opacity="${r.i===4?.75:.62}"`};
+ /* Zonas trazadas sobre el dibujo; las pares se reflejan sobre el eje del cuerpo (axis) */
+ const fig=(t,img,x0,axis,zones)=>`<figure><svg viewBox="${x0} 15 390 1105" role="img" aria-label="Cuerpo, ${t}">${zones.map(([n,d,pair])=>{const p=m=>`<path class="zone" data-zone="${n}" ${fillOf(n)} d="${d}" ${m?`transform="translate(${2*axis},0) scale(-1,1)"`:""}/>`;return p()+(pair?p(1):"")}).join("")}<image href="${img}" x="${x0}" y="15" width="390" height="1105" style="pointer-events:none"/></svg><figcaption class="m">${t}</figcaption></figure>`;
+ const front=[["Hombros","M300 196C268 198 245 212 238 245L236 285C250 270 270 265 288 270C292 240 300 215 322 200Z",1],
+  ["Pecho","M378 215L318 210C298 230 290 260 294 295C310 318 350 312 378 296Z",1],
+  ["Bíceps","M240 285C256 270 278 272 290 285C292 320 282 350 262 372C248 385 230 380 222 370C225 340 232 310 240 285Z",1],
+  ["Abdomen","M335 312C355 305 407 305 427 312L432 400L425 456L337 456L330 400Z"],
+  ["Cuádriceps","M292 575L374 578C378 620 362 680 348 728C336 755 320 750 305 745L290 712C278 660 280 610 292 575Z",1],
+  ["Pantorrillas","M274 765C288 755 302 775 315 782C336 802 333 850 322 900L306 985L284 985C270 900 260 820 274 765Z",1]];
+ const back=[["Hombros","M868 192C832 205 803 218 799 250L800 285C815 265 838 258 856 262C868 240 884 220 900 200Z",1],
+  ["Espalda","M938 140L910 160C892 185 870 198 854 215C862 240 864 262 858 280C876 320 882 360 886 438L938 438Z",1],
+  ["Tríceps","M802 285C816 266 840 262 852 275C850 320 840 360 820 385C805 395 788 390 780 382C783 350 792 315 802 285Z",1],
+  ["Glúteos","M874 466L938 466L938 550C918 565 882 565 858 545C860 515 866 490 874 466Z",1],
+  ["Femorales","M848 580L936 582C932 640 915 700 900 740C885 765 860 755 844 745C834 690 836 630 848 580Z",1],
+  ["Pantorrillas","M840 765C860 752 884 772 890 792C900 840 890 885 872 920L852 985L838 985C830 920 812 880 814 840C817 805 827 780 840 765Z",1]];
+ return `<div class="card"><div class="body">${fig("Frente","front.png",186,381,front)}${fig("Espalda","back.png",747,940,back)}</div><p class="m" id="zinfo">Toca un músculo para ver su rango.</p></div>
+ <div class="checks">${ZONES.map(z=>{const r=zoneRank(z);return `<button class="x zone" data-zone="${z}" style="border-color:${r.i<0?"var(--line)":r.i===4?"#fff":RCOL[r.i]}">${z} · ${r.i<0?"–":RANKS[r.i]}</button>`}).join("")}</div>
  <p class="m">Rango según cuántas veces entrenaste cada zona en 28 días: 1, 3, 5, 7 y 8 o más.</p>`}
+
+/* Tracker circular del mes: un anillo por área, un sector por día */
+function tracker(){
+ const[y,m]=month.split("-").map(Number),n=new Date(y,m,0).getDate(),step=270/n;
+ const xy=(r,a)=>{const t=(a-90)*Math.PI/180;return `${(200+r*Math.cos(t)).toFixed(1)} ${(200+r*Math.sin(t)).toFixed(1)}`};
+ let out="";
+ AREAS.forEach((area,i)=>{const R=180-i*15,r=R-15;
+  for(let d=1;d<=n;d++){const k=`${month}-${String(d).padStart(2,"0")}`,a=(d-1)*step,b=d*step,on=S.ses.some(x=>x.date===k&&areaOf(x)===area);
+   out+=`<path class="cell" data-cell="${k}|${area}" fill="${on?COLORS[area]:k===today()?"#ffffff24":"#ffffff08"}" d="M${xy(R,a)}A${R} ${R} 0 0 1 ${xy(R,b)}L${xy(r,b)}A${r} ${r} 0 0 0 ${xy(r,a)}Z"/>`}
+  out+=`<text x="194" y="${200-R+11}" text-anchor="end" font-size="10.5" fill="${COLORS[area]}">${area}</text>`});
+ for(let d=1;d<=n;d++){const[x,yy]=xy(190,(d-.5)*step).split(" ");out+=`<text x="${x}" y="${+yy+3}" text-anchor="middle" font-size="9" fill="#9d98b0">${d}</text>`}
+ return `<div class="card" style="padding:10px 4px"><div class="row" style="padding:0 10px"><button class="x" data-month="-1">‹</button><b>${MONTHS[m-1]} ${y}</b><button class="x" data-month="1">›</button></div><svg viewBox="0 0 400 400" role="img" aria-label="Tracker de hábitos del mes">${out}</svg><p class="m" style="text-align:center">Toca una casilla para registrar ese día.</p></div>`}
 
 const VIEWS={
 Home(){
  const h=new Date().getHours(),d=new Date().getDay();
  const cls=S.cls.filter(c=>+c.day===d).sort((a,b)=>a.time.localeCompare(b.time));
  const ev=S.ev.filter(e=>e.date>=today()).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
- const top=`<div class="hero"><p class="m">${DAYS[d]} ${new Date().getDate()} de ${MONTHS[new Date().getMonth()]}</p><h1 style="margin:0">${h<12?"Buenos días":h<19?"Buenas tardes":"Buenas noches"}${S.name!==EMPTY.name?", "+esc(S.name):""}</h1></div>${pills(["Resumen","Calendario","Tablero"])}`;
+ const top=`<div class="hero"><img src="icon-192.png" alt="Logo de Midnight"><div><p class="m">${DAYS[d]} ${new Date().getDate()} de ${MONTHS[new Date().getMonth()]}</p><h1 style="margin:0">${h<12?"Buenos días":h<19?"Buenas tardes":"Buenas noches"}${S.name!==EMPTY.name?", "+esc(S.name):""}</h1></div></div>${pills(["Resumen","Calendario","Tablero"])}`;
  if(sub.Home==="Calendario")return top+calendar();
  if(sub.Home==="Tablero")return top+board();
  return top+`${head("Retos de seis meses")}<p class="m" style="margin-bottom:8px">${today()<"2027-01-01"?"Arrancan el 1 de enero.":"Avance de esta semana."}</p>
  <div class="rings">${[["Boxeo",3],["Fotografía",1],[LANG,5]].map(([a,g])=>`<button class="card" data-new="ses" data-area="${a}"><span class="ring" style="--c:${COLORS[a]};--v:${Math.min(100,countArea(a)/g*100)}"><span>${countArea(a)}/${g}</span></span><span class="m">${a}</span></button>`).join("")}</div>
- ${head("Tu constancia")}${heat(()=>true)}
+ ${head("Tracker de hábitos")}${tracker()}
  ${head("Clases de hoy")}${cls.map(c=>tile("cls",c,c.name,`${c.time} · ${c.room||""}`)).join("")||empty("No tienes clases registradas hoy.")}
  ${head("Próximos eventos","ev")}${ev.map(e=>tile("ev",e,e.name,e.date)).join("")||empty("Sin eventos próximos.")}`},
 Cuerpo(){
@@ -313,11 +367,7 @@ $("#tabs").insertAdjacentHTML("beforeend",Object.keys(VIEWS).map(n=>`<button dat
 const ACTS={
  profile(){tab="Perfil";editing=true;render(true);scrollTo(0,0)},
  doneProfile(){editing=false;render(true);scrollTo(0,0)},
- photo(){pickFile("image/*",f=>cropper(f,1,true,(c,img)=>{
-  const cv=document.createElement("canvas");cv.width=cv.height=400;
-  const side=Math.min(img.naturalWidth,img.naturalHeight)/c.z;
-  cv.getContext("2d").drawImage(img,(img.naturalWidth-side)*c.x,(img.naturalHeight-side)*c.y,side,side,0,0,400,400);
-  S.photo=cv.toDataURL("image/jpeg",.88);save();render()}))},
+ photo(){pickFile("image/*",f=>squareCrop(f,400,true,url=>{S.photo=url;save();render()}))},
  bannerPick(){pickFile("image/*,video/mp4,video/webm",f=>{if(f.size>25e6){alert("Elige un archivo de menos de 25 MB.");return}cropper(f,2.6,false,async c=>{try{await fileOp("readwrite",st=>st.put(f,"banner"));S.banner=c;save();loadBanner()}catch{alert("No pude guardar el banner.")}})})},
  async bannerDel(){S.banner=null;save();try{await fileOp("readwrite",st=>st.delete("banner"))}catch{}loadBanner()},
  export(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download=`midnight-${today()}.json`;a.click()},
@@ -328,9 +378,13 @@ function pickFile(accept,cb){const i=document.createElement("input");i.type="fil
 document.addEventListener("click",e=>{
  const zone=e.target.closest(".zone");
  if(zone){const n=zone.dataset.zone,r=zoneRank(n);$("#zinfo").textContent=`${n}: ${r.i<0?"sin rango":RANKS[r.i]} (${r.n} entrenos en 28 días)`;return}
+ const cell=e.target.closest(".cell");
+ if(cell){const[k,area]=cell.dataset.cell.split("|");if(k>today())return;
+  if(S.ses.some(x=>x.date===k&&areaOf(x)===area)){day=k;sub.Home="Calendario";render();scrollTo(0,0)}else editItem("ses",null,{date:k,area});return}
  const b=e.target.closest("button");if(!b||b.closest("dialog"))return;
  const d=b.dataset;
- if(d.tab){tab=d.tab;editing=false;render(true);scrollTo(0,0)}
+ if(d.pic){pickFile("image/*",f=>squareCrop(f,480,false,url=>{const old=S.pics;S.pics={...old,[d.pic]:url};try{localStorage.setItem(KEY,JSON.stringify(S))}catch{S.pics=old;alert("No hay espacio para más fotos.")}render()}))}
+ else if(d.tab){tab=d.tab;editing=false;render(true);scrollTo(0,0)}
  else if(b.id==="add")editItem("ses");
  else if(d.sub){sub[tab]=d.sub;render()}
  else if(d.act)ACTS[d.act]();
